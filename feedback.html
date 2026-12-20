@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#201d18">
+<title>Player Feedback | Narakomus Studios</title>
+<style>
+:root{
+  --bg:#151713;--surface:#1e211b;--surface-2:#262b23;--line:#3d4438;
+  --text:#eee9dc;--muted:#a9ad9d;--accent:#b77b4e;--accent-light:#d6a174;
+  --input:#151812;--success:#b5c69b;--danger:#d18b72;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#30372a 0%,var(--bg) 52%);color:var(--text);font:16px/1.55 Georgia,"Times New Roman",serif}
+a{color:var(--accent-light)}
+.wrap{width:min(820px,calc(100% - 32px));margin:0 auto}
+header{border-bottom:1px solid var(--line);background:#1b1914}
+.header-inner{height:66px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none}
+.brand-mark{width:34px;height:34px;border:1px solid var(--accent);display:grid;place-items:center;color:var(--accent-light);font-size:20px}
+.brand-name{font:700 11px/1.3 Arial,sans-serif;letter-spacing:.15em}
+.brand-sub{font:9px/1.4 Arial,sans-serif;letter-spacing:.16em;color:var(--muted);margin-top:4px}
+.header-note{font:10px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+main{padding:52px 0 64px}
+.eyebrow{font:10px Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-light)}
+h1{font-size:clamp(34px,5vw,48px);font-weight:500;line-height:1.05;margin:11px 0 10px}
+.intro{color:var(--muted);font-size:16px;max-width:650px;margin:0 0 25px}
+.form-card{border:1px solid var(--line);background:linear-gradient(145deg,#22271f,#1b1e19 70%);padding:clamp(18px,4vw,32px);box-shadow:0 18px 55px #0003}
+.form-intro{font:11px Arial,sans-serif;color:var(--muted);margin:0 0 23px}
+.field{margin:0 0 21px}
+.hero-rule{width:48px;height:2px;background:var(--accent);margin:19px 0 18px}
+.form-section-title{font-size:21px;font-weight:500;margin:0 0 5px}
+.form-section-copy{font:12px/1.6 Arial,sans-serif;color:var(--muted);margin:0 0 23px}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.category-option{position:relative;display:flex;align-items:flex-start;gap:11px;min-height:88px;padding:14px;border:1px solid #424a3d;background:#191d18;cursor:pointer;transition:border-color .15s,background .15s}
+.category-option:hover{border-color:#8b765a;background:#22271f}
+.category-option:has(input:checked){border-color:var(--accent-light);background:#30291f;box-shadow:inset 0 0 0 1px #d6a17433}
+.category-option input{width:16px;height:16px;min-height:0;margin:2px 0 0;accent-color:var(--accent);flex:0 0 auto}
+.category-option strong{display:block;font:700 12px Arial,sans-serif;color:#eee5d4;margin-bottom:5px}
+.category-option small{display:block;font:11px/1.45 Arial,sans-serif;color:var(--muted)}
+.category-icon{font:19px Arial,sans-serif;color:var(--accent-light);line-height:1.2}
+label,.label{display:block;font:700 11px Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#d8cbb5;margin:0 0 7px}
+.optional{color:#968b77;font-weight:400;letter-spacing:0;text-transform:none}
+.required{color:var(--accent-light)}
+input,select,textarea{width:100%;border:1px solid #514838;border-radius:2px;background:var(--input);color:var(--text);padding:12px 13px;font:14px/1.4 Arial,sans-serif;outline:none}
+input,select{min-height:45px}
+textarea{min-height:138px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#817866}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-light);box-shadow:0 0 0 2px #bd754822}
+select{color-scheme:dark}
+.hint{display:block;color:#998e7a;font:11px/1.45 Arial,sans-serif;margin-top:6px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.steps{min-height:88px}
+.drop{border:1px dashed #746047;background:#1a1813;border-radius:2px;padding:20px;text-align:center;transition:.15s}
+.drop.drag{border-color:var(--accent-light);background:#31251b}
+.drop-title{font-size:15px;margin:0 0 4px}
+.drop-copy{font:11px Arial,sans-serif;color:var(--muted);margin:0 0 12px}
+.file-button{display:inline-block;border:1px solid #816447;padding:8px 13px;color:#eadbc5;background:#3a2d20;font:700 10px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.file-button:hover{background:#4a3625}
+.file-button input{display:none}
+.file-list{display:grid;gap:7px;margin-top:10px}
+.file-row{display:flex;gap:11px;align-items:center;padding:8px 10px;background:#191711;border:1px solid var(--line);font:11px Arial,sans-serif;min-width:0}
+.file-preview{position:relative;flex:0 0 76px;width:76px;height:58px;padding:0;overflow:hidden;border:1px solid #66553e;background:#29241c;cursor:pointer}
+.file-preview img,.file-preview video{display:block;width:100%;height:100%;object-fit:cover}
+.file-preview .file-fallback{height:100%;display:grid;place-items:center;color:var(--accent-light);font:19px Arial,sans-serif}
+.file-preview .video-tag{position:absolute;right:4px;bottom:4px;background:#14120fdd;color:#f5e9d5;padding:2px 4px;font:8px Arial,sans-serif;letter-spacing:.08em}
+.file-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e6dcc9}
+.file-size{color:var(--muted);white-space:nowrap}
+.file-remove{border:0;background:none;color:var(--accent-light);font-size:17px;cursor:pointer;padding:0 3px}
+.preview-dialog{width:min(900px,calc(100% - 28px));max-height:90vh;padding:14px;border:1px solid var(--line);background:#1d1a15;color:var(--text)}
+.preview-dialog::backdrop{background:#090806dd}
+.preview-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font:11px Arial,sans-serif}
+.preview-dialog-head strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.preview-close{border:1px solid var(--line);background:#2b261e;color:var(--text);padding:6px 11px;cursor:pointer}
+.preview-content{display:grid;place-items:center;min-height:100px;max-height:75vh;overflow:auto;background:#100f0c}
+.preview-content img,.preview-content video{display:block;max-width:100%;max-height:72vh;object-fit:contain}
+details{border-top:1px solid var(--line);margin-top:21px;padding-top:16px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#e4d6bf;font:700 11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:20px Georgia;color:var(--accent-light)}
+details[open] summary::after{content:"−"}
+.details-content{padding-top:19px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:23px}
+.submit{border:1px solid var(--accent-light);background:var(--accent);color:#17130f;padding:13px 19px;font:700 11px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.submit:hover{background:#d18b5a}
+.action-note{font:10px/1.5 Arial,sans-serif;color:var(--muted);max-width:300px}
+.notice{margin-top:15px;padding:11px 13px;border-left:2px solid #896444;background:#29231b;color:var(--muted);font:11px/1.5 Arial,sans-serif}
+.success{display:none;margin-bottom:16px;padding:15px 17px;border:1px solid #71835e;background:#252d20}
+.success.show{display:block}
+.success strong{display:block;color:var(--success);font-size:15px;font-weight:500}
+.success p{margin:3px 0 0;color:#c6d0b8;font:11px/1.5 Arial,sans-serif}
+.share-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.share-actions a,.share-actions button{display:inline-block;border:1px solid #71835e;background:#20271d;color:#d9e4cb;padding:8px 11px;text-decoration:none;font:700 10px Arial,sans-serif;letter-spacing:.04em;cursor:pointer}
+.share-actions button{background:transparent;color:#c7d0b8}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;color:#8f846f;font:10px Arial,sans-serif;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:600px){.header-note{display:none}.two-col,.category-grid{grid-template-columns:1fr}.actions{align-items:stretch;flex-direction:column}.submit{width:100%}footer{flex-direction:column}main{padding-top:32px}.category-option{min-height:75px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Narakomus Studios home">
+      <span class="brand-mark">N</span>
+      <span><span class="brand-name">NARAKOMUS STUDIOS</span><span class="brand-sub">PLAYER FEEDBACK</span></span>
+    </a>
+    <a class="header-note" href="index.html" style="text-decoration:none">← Back to studio website</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="eyebrow">Narakomus Studios / Player feedback</div>
+  <h1>Help make the frontier better.</h1>
+  <div class="hero-rule"></div>
+  <p class="intro">Found a bug? Got an idea? Tell us what happened. Every useful report helps improve the game.</p>
+
+  <div id="success" class="success" role="status" aria-live="polite" hidden>
+    <strong id="success-title">Ready to share</strong>
+    <p id="success-message"></p>
+    <div class="share-actions" id="share-actions" hidden>
+      <button type="button" id="share-files">Share report + attachments</button>
+      <a id="gmail-draft" href="#" target="_blank" rel="noopener noreferrer">Open Gmail draft</a>
+      <button type="button" id="copy-email">Copy studio email</button>
+    </div>
+  </div>
+
+  <form id="feedback-form" class="form-card">
+    <h2 class="form-section-title">What would you like to report?</h2>
+    <p class="form-section-copy">Choose the closest match. You can explain the details below.</p>
+
+    <div class="field">
+      <div class="category-grid" role="radiogroup" aria-label="Feedback category">
+        <label class="category-option"><input type="radio" name="category" value="Bug or glitch" required><span class="category-icon">⚒</span><span><strong>Report a bug</strong><small>Glitches, crashes, broken missions or things that don't work.</small></span></label>
+        <label class="category-option"><input type="radio" name="category" value="Suggestion / idea"><span class="category-icon">✦</span><span><strong>Suggestion</strong><small>Ideas for gameplay, features or improvements.</small></span></label>
+        <label class="category-option"><input type="radio" name="category" value="General feedback"><span class="category-icon">☷</span><span><strong>General feedback</strong><small>Share what you enjoyed or what could be better.</small></span></label>
+        <label class="category-option"><input type="radio" name="category" value="Performance / FPS"><span class="category-icon">◴</span><span><strong>Performance</strong><small>Low FPS, stuttering, overheating or device issues.</small></span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="title">Give it a short title <span class="required">*</span></label>
+      <input id="title" name="title" required maxlength="100" placeholder="Example: My horse gets stuck near the bridge">
+    </div>
+
+    <div class="field">
+      <label for="description">Tell us what happened <span class="required">*</span></label>
+      <textarea id="description" name="description" required minlength="10" maxlength="5000" placeholder="What were you doing? What went wrong? Where did it happen?"></textarea>
+      <span class="hint">Just explain it in your own words. You don't need to use technical language.</span>
+    </div>
+
+    <div class="field">
+      <label for="steps">Can you make it happen again? <span class="optional">(optional)</span></label>
+      <textarea class="steps" id="steps" name="steps" maxlength="3000" placeholder="For example: 1. Open the inventory  2. Select the item  3. Press Use"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Attach a screenshot or video <span class="optional">(optional)</span></label>
+      <div class="drop" id="drop-zone">
+        <p class="drop-title">Show us what happened</p>
+        <p class="drop-copy">Drop files here, or choose from your device.</p>
+        <label class="file-button">Choose files<input id="attachments" type="file" multiple accept="image/*,video/*,.txt,.log,.zip,.json"></label>
+        <span class="hint">Images, videos and log files · 150 MB maximum combined</span>
+      </div>
+      <div class="file-list" id="file-list" aria-live="polite"></div>
+    </div>
+
+    <details>
+      <summary>Device and game details <span class="optional">Optional</span></summary>
+      <div class="details-content">
+        <div class="two-col">
+          <div class="field"><label for="platform">Platform</label><select id="platform" name="platform"><option value="">Choose</option><option>Android phone</option><option>Android tablet</option><option>Windows PC</option><option>Other</option></select></div>
+          <div class="field"><label for="device">Device model</label><input id="device" name="device" placeholder="e.g. Samsung Galaxy A12" maxlength="100"></div>
+          <div class="field"><label for="processor">Processor / chipset</label><input id="processor" name="processor" placeholder="e.g. Snapdragon 450" maxlength="100"></div>
+          <div class="field"><label for="ram">RAM</label><select id="ram" name="ram"><option value="">Not sure</option><option>2 GB or less</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB or more</option></select></div>
+          <div class="field"><label for="os">Operating system</label><input id="os" name="os" placeholder="e.g. Android 13" maxlength="80"></div>
+          <div class="field"><label for="version">Game version / build</label><input id="version" name="version" placeholder="If shown in the game" maxlength="80"></div>
+          <div class="field"><label for="fps">Approximate FPS</label><select id="fps" name="fps"><option value="">Not sure / not relevant</option><option>Below 15</option><option>15–20</option><option>20–25</option><option>25–30</option><option>30–45</option><option>45–60</option><option>Above 60</option><option>Unstable</option></select></div>
+          <div class="field"><label for="location">Where in the game?</label><input id="location" name="location" placeholder="Area, mission or activity" maxlength="120"></div>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>Contact details <span class="optional">Optional</span></summary>
+      <div class="details-content">
+        <div class="two-col">
+          <div class="field"><label for="player">Player name</label><input id="player" name="player" maxlength="80" placeholder="Nickname (optional)"></div>
+          <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" maxlength="160" placeholder="Only if you'd like a reply"></div>
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="submit" type="submit">Send report</button>
+      <span class="action-note">Review the report in your email app before sending. Attachments can be shared from supported browsers.</span>
+    </div>
+  </form>
+
+  <div class="notice">Your report is not uploaded automatically. Use the share option to pass selected files to a supported app, or open the pre-addressed Gmail draft and attach files there.</div>
+</main>
+
+<footer class="wrap"><span>© Narakomus Studios · Frontier Reports</span><span>Standalone feedback portal prototype</span></footer>
+
+<dialog class="preview-dialog" id="preview-dialog" aria-label="Attachment preview">
+  <div class="preview-dialog-head"><strong id="preview-filename">Attachment preview</strong><button class="preview-close" type="button" id="preview-close">Close</button></div>
+  <div class="preview-content" id="preview-content"></div>
+</dialog>
+
+<script>
+const input=document.getElementById('attachments');
+const list=document.getElementById('file-list');
+const drop=document.getElementById('drop-zone');
+const previewDialog=document.getElementById('preview-dialog');
+const previewContent=document.getElementById('preview-content');
+const previewFilename=document.getElementById('preview-filename');
+let chosen=[];
+const formatSize=n=>n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
+
+function openPreview(item){
+  previewContent.replaceChildren();
+  previewFilename.textContent=item.file.name;
+  let media;
+  if(item.file.type.startsWith('image/')){
+    media=document.createElement('img');
+    media.alt=item.file.name;
+    media.src=item.url;
+  }else if(item.file.type.startsWith('video/')){
+    media=document.createElement('video');
+    media.src=item.url;
+    media.controls=true;
+    media.autoplay=false;
+    media.playsInline=true;
+    media.preload='metadata';
+  }else{
+    const message=document.createElement('p');
+    message.textContent='Preview is not available for this file type.';
+    message.style.cssText='padding:24px;color:#b0a58f;font:13px Arial,sans-serif';
+    previewContent.append(message);
+    previewDialog.showModal();
+    return;
+  }
+  previewContent.append(media);
+  previewDialog.showModal();
+}
+function renderFiles(){
+  list.innerHTML='';
+  chosen.forEach((item,index)=>{
+    const file=item.file;
+    const row=document.createElement('div');row.className='file-row';
+
+    const preview=document.createElement('button');
+    preview.type='button';
+    preview.className='file-preview';
+    preview.setAttribute('aria-label','Preview '+file.name);
+
+    if(file.type.startsWith('image/')){
+      const img=document.createElement('img');
+      img.src=item.url;
+      img.alt='';
+      img.loading='lazy';
+      img.onerror=()=>{preview.innerHTML='';const fallback=document.createElement('span');fallback.className='file-fallback';fallback.textContent='▧';preview.append(fallback)};
+      preview.append(img);
+    }else if(file.type.startsWith('video/')){
+      const video=document.createElement('video');
+      video.src=item.url;
+      video.muted=true;
+      video.playsInline=true;
+      video.preload='metadata';
+      video.setAttribute('aria-hidden','true');
+      preview.append(video);
+      const tag=document.createElement('span');
+      tag.className='video-tag';
+      tag.textContent='VIDEO';
+      preview.append(tag);
+    }else{
+      const fallback=document.createElement('span');
+      fallback.className='file-fallback';
+      fallback.textContent=file.name.toLowerCase().endsWith('.log')?'≡':'▤';
+      preview.append(fallback);
+    }
+    preview.addEventListener('click',()=>openPreview(item));
+
+    const name=document.createElement('span');
+    name.className='file-name';
+    name.textContent=file.name;
+    const size=document.createElement('span');
+    size.className='file-size';
+    size.textContent=formatSize(file.size);
+    const remove=document.createElement('button');
+    remove.type='button';
+    remove.className='file-remove';
+    remove.textContent='×';
+    remove.setAttribute('aria-label','Remove '+file.name);
+    remove.addEventListener('click',()=>{
+      URL.revokeObjectURL(item.url);
+      chosen.splice(index,1);
+      renderFiles();
+    });
+    row.append(preview,name,size,remove);
+    list.append(row);
+  });
+}
+function addFiles(fileList){
+  for(const file of fileList){
+    const duplicate=chosen.some(item=>item.file.name===file.name&&item.file.size===file.size&&item.file.lastModified===file.lastModified);
+    if(!duplicate)chosen.push({file,url:URL.createObjectURL(file)});
+  }
+  const total=chosen.reduce((sum,item)=>sum+item.file.size,0);
+  if(total>150*1024*1024){
+    chosen.forEach(item=>URL.revokeObjectURL(item.url));
+    chosen=[];
+    alert('The total attachment size is over 150 MB. Please choose smaller files.');
+  }
+  renderFiles();
+  input.value='';
+}
+input.addEventListener('change',event=>addFiles(event.target.files));
+['dragenter','dragover'].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(type=>drop.addEventListener(type,event=>{event.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',event=>addFiles(event.dataTransfer.files));
+
+document.getElementById('preview-close').addEventListener('click',()=>previewDialog.close());
+previewDialog.addEventListener('click',event=>{
+  if(event.target===previewDialog)previewDialog.close();
+});
+window.addEventListener('beforeunload',()=>chosen.forEach(item=>URL.revokeObjectURL(item.url)));
+const STUDIO_EMAIL='narakomusStudios@gmail.com';
+const form=document.getElementById('feedback-form');
+const successBox=document.getElementById('success');
+const successTitle=document.getElementById('success-title');
+const successMessage=document.getElementById('success-message');
+const shareActions=document.getElementById('share-actions');
+const gmailDraft=document.getElementById('gmail-draft');
+const copyEmailButton=document.getElementById('copy-email');
+const shareFilesButton=document.getElementById('share-files');
+let lastSharePayload=null;
+
+function displayStatus(title,message,showActions=false){
+  successTitle.textContent=title;
+  successMessage.textContent=message;
+  shareActions.hidden=!showActions;
+  successBox.hidden=false;
+  successBox.classList.add('show');
+  successBox.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function makeReport(){
+  const fields={};
+  new FormData(form).forEach((value,key)=>{fields[key]=value;});
+  const reference='NRK-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  const attachments=chosen.map(item=>({name:item.file.name,type:item.file.type||'unknown',sizeBytes:item.file.size}));
+  const readable=[
+    'NARAKOMUS STUDIOS — PLAYER FEEDBACK',
+    'Please send to: '+STUDIO_EMAIL,
+    'Reference: '+reference,
+    'Submitted: '+new Date().toLocaleString(),
+    '',
+    ...Object.entries(fields).map(([key,value])=>key.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())+': '+value),
+    '',
+    'ATTACHMENTS',
+    ...(attachments.length?attachments.map(file=>'- '+file.name+' ('+file.type+', '+Math.round(file.sizeBytes/1024)+' KB)'):['No attachments selected']),
+    '',
+    'Please review this report before sending.'
+  ].join('\n');
+  return {reference,fields,readable,files:chosen.map(item=>item.file)};
+}
+function downloadTextReport(reference,readable){
+  const blob=new Blob([readable],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=reference.toLowerCase()+'.txt';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function makeGmailUrl(subject,body){
+  return 'https://mail.google.com/mail/?view=cm&fs=1'
+    +'&to='+encodeURIComponent(STUDIO_EMAIL)
+    +'&su='+encodeURIComponent(subject)
+    +'&body='+encodeURIComponent(body);
+}
+async function shareCurrentReport(){
+  if(!lastSharePayload)return;
+  if(typeof navigator.share!=='function'){
+    displayStatus('Sharing is not supported here','Use Open Gmail draft instead. Add selected files in Gmail before sending.',true);
+    return;
+  }
+  try{
+    await navigator.share(lastSharePayload);
+    displayStatus('Share menu closed','If you chose an email app, check the recipient and attachments, then press Send.',true);
+  }catch(error){
+    if(error&&error.name==='AbortError')return;
+    displayStatus('Could not open the share menu','Try Open Gmail draft and attach your files manually.',true);
+  }
+}
+async function copyStudioEmail(){
+  // Clipboard API is preferred; the fallback supports browsers with limited clipboard access.
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(STUDIO_EMAIL);
+      return true;
+    }
+  }catch(error){}
+  try{
+    const helper=document.createElement('textarea');
+    helper.value=STUDIO_EMAIL;
+    helper.setAttribute('readonly','');
+    helper.style.position='fixed';
+    helper.style.opacity='0';
+    document.body.appendChild(helper);
+    helper.select();
+    helper.setSelectionRange(0,helper.value.length);
+    const copied=document.execCommand('copy');
+    helper.remove();
+    return copied;
+  }catch(error){
+    return false;
+  }
+}
+copyEmailButton.addEventListener('click',async()=>{
+  const copied=await copyStudioEmail();
+  copyEmailButton.textContent=copied?'Email copied':'Copy manually: '+STUDIO_EMAIL;
+});
+shareFilesButton.addEventListener('click',shareCurrentReport);
+
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!form.reportValidity())return;
+  // Start copying during the submit gesture, before opening any share UI.
+  const emailCopyPromise=copyStudioEmail();
+  const {reference,fields,readable,files}=makeReport();
+  const subject='Game feedback '+reference+': '+(fields.title||'Player report');
+  const gmailUrl=makeGmailUrl(subject,readable);
+  gmailDraft.href=gmailUrl;
+  gmailDraft.textContent='Open Gmail draft';
+  downloadTextReport(reference,readable);
+
+  const shareText=readable+'\n\nPlease address this report to '+STUDIO_EMAIL+'.';
+  const payload={title:subject,text:shareText};
+  if(files.length)payload.files=files;
+  lastSharePayload=payload;
+
+  const canShareFiles=files.length>0
+    &&typeof navigator.share==='function'
+    &&typeof navigator.canShare==='function'
+    &&navigator.canShare({files});
+  const canShareText=files.length===0&&typeof navigator.share==='function';
+
+  emailCopyPromise.then(copied=>{
+    displayStatus(
+      copied?'Your report is ready — studio email copied':'Your report is ready — copy the studio email manually',
+      'Reference: '+reference+'. '+(copied
+        ?'The studio email ('+STUDIO_EMAIL+') has been copied to your clipboard. '
+        :'Your browser blocked automatic clipboard access. Studio email: '+STUDIO_EMAIL+'. ')
+      +'A text backup has been downloaded. '+(files.length
+        ?'Use Share report + attachments where supported, or open Gmail and attach the listed files manually.'
+        :'Open the Gmail draft to review your report and send it.')
+      +' The email is not sent until you press Send.',
+      true
+    );
+  });
+
+  if(canShareFiles||canShareText){
+    try{
+      navigator.share(payload).then(()=>{
+        displayStatus('Share menu closed','If you chose an email app, check the recipient and attachments, then press Send.',true);
+      }).catch(error=>{
+        if(error&&error.name!=='AbortError'){
+          displayStatus('Use the Gmail option instead','The share menu was unavailable. Open Gmail draft and attach your files manually.',true);
+        }
+      });
+    }catch(error){
+      displayStatus('Use the Gmail option instead','Your browser could not open the share menu. Open Gmail draft and attach your files manually.',true);
+    }
+  }
+});
+</script>
+</body>
+</html>
